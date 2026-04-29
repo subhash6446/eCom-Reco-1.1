@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Com Reconciliation | Finance</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- React -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js"></script>
+
+    <style>
+        /* --- THEME VARIABLES (SaaS Violet/Blue Style) --- */
+        /* --- THEME: Fintech Teal & Slate (Reference: Solved) --- */
+        :root {
+            /* Brand Colors (Teal) */
+            --primary-violet: #0F766E;
+            --secondary-violet: #14B8A6;
+            --accent-blue: #0F766E;
+
+            --bg-page: #F3F4F6;
+            --bg-card: #FFFFFF;
+
+            --text-main: #111827;
+            --text-subtle: #6B7280;
+
+            --color-success: #10B981;
+            --color-danger: #EF4444;
+
+            --border-color: #E5E7EB;
+
+            --radius-main: 12px;
+            --shadow-soft: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --selected-bg: rgba(20, 184, 166, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Header --- */
+        header {
+            background-color: var(--bg-card);
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            border-bottom: 1px solid var(--border-color);
+            z-index: 10;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary-violet);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-subtle);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: rgba(108, 92, 231, 0.1);
+            color: var(--primary-violet);
+        }
+
+        /* --- Layout --- */
+        #root,
+        .container {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        aside.sidebar {
+            width: 50px;
+            background: var(--bg-card);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 16px;
+            gap: 12px;
+            border-right: 1px solid var(--border-color);
+            z-index: 5;
+        }
+
+        .nav-item {
+            color: var(--text-subtle);
+            font-size: 14px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .nav-item.active,
+        .nav-item:hover {
+            background-color: rgba(108, 92, 231, 0.1);
+            color: var(--primary-violet);
+        }
+
+        main.dashboard-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            padding-bottom: 100px;
+        }
+
+        /* --- Top Cards --- */
+        .top-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            align-items: stretch;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background-color: var(--bg-page);
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+
+        .brand-box {
+            width: 140px;
+            background: white;
+            border-radius: var(--radius-main);
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .fav-card {
+            background: var(--bg-card);
+            min-width: 160px;
+            border-radius: var(--radius-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--border-color);
+        }
+
+        .fav-label {
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--secondary-violet);
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .fav-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .fav-sub {
+            font-size: 10px;
+            color: var(--text-subtle);
+            margin-top: 2px;
+        }
+
+        /* --- Compact Table --- */
+        .table-section {
+            background: var(--bg-card);
+            border-radius: var(--radius-main);
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .table-header-row {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            max-height: calc(100vh - 350px);
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+        }
+
+        th {
+            color: var(--text-subtle);
+            text-align: left;
+            padding: 10px 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            background: #F8F9FA;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        td {
+            padding: 8px 16px;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        /* Alternate Row Shading */
+        tbody tr:nth-child(even) {
+            background-color: #F8F9FD;
+        }
+
+        tbody tr:hover {
+            background-color: #f1f2f6 !important;
+        }
+
+        /* Checkbox */
+        .custom-checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: var(--primary-violet);
+        }
+
+        tr.selected-row {
+            background-color: var(--selected-bg) !important;
+        }
+
+        .spinner {
+            border: 3px solid rgba(108, 92, 231, 0.1);
+            border-left-color: var(--primary-violet);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* --- Bottom Totals Bar --- */
+        .totals-bar {
+            position: fixed;
+            bottom: 0;
+            left: 50px;
+            /* Respect sidebar width */
+            right: 0;
+            background: rgba(15, 23, 42, 0.98);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            z-index: 100;
+            border-top: 1px solid #334155;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-group {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .text-success {
+            color: #2ecc71 !important;
+        }
+
+        .text-danger {
+            color: #e74c3c !important;
+        }
+
+        .text-blue {
+            color: #74b9ff !important;
+        }
+
+        /* Button Styles */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-violet);
+            color: white;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary:hover {
+            background-color: #0d9488;
+        }
+
+        /* Teal-600 hover */
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function App() {
+            const [status, setStatus] = useState("LOADING");
+            const [sapDataRaw, setSapDataRaw] = useState([]);
+            const [payDataRaw, setPayDataRaw] = useState([]);
+            const [data, setData] = useState([]);
+            const [activeTab, setActiveTab] = useState("Matched"); // New State
+            const [globalStats, setGlobalStats] = useState({});
+            const [selectedTotal, setSelectedTotal] = useState(0);
+            const [view, setView] = useState('home');
+            const [shopifyErrors, setShopifyErrors] = useState([]);
+            const [shopifyTab, setShopifyTab] = useState('Error Orders');
+
+            useEffect(() => {
+                const init = async () => {
+                    // await fetchSapData();
+                    // await fetchPayData();
+                    await fetchShopifyErrors();
+                    setStatus("READY");
+                }
+                init();
+            }, []);
+
+            // Re-run reconciliation when raw data changes
+            useEffect(() => {
+                if (sapDataRaw.length > 0 || payDataRaw.length > 0) {
+                    processData(sapDataRaw, payDataRaw, shopifyErrors);
+                }
+            }, [sapDataRaw, payDataRaw, shopifyErrors]);
+
+            const parseCSV = (txt, config = {}) => new Promise(r => Papa.parse(txt, { header: true, skipEmptyLines: true, ...config, complete: res => r(res.data) }));
+
+            const fetchSapData = async () => {
+                try {
+                    setStatus("LOADING_SAP");
+                    // Call API now
+                    const res = await fetch('/api/sap-data');
+                    if (!res.ok) {
+                        const err = await res.json();
+                        throw new Error(err.detail || "Failed to load SAP Data from API");
+                    }
+                    const data = await res.json();
+                    setSapDataRaw(data);
+                    // if (payDataRaw.length > 0) setStatus("READY"); // Handled by processData
+                } catch (e) {
+                    console.error(e);
+                    setStatus("ERROR: " + e.message);
+                }
+            };
+
+            const fetchPayData = async () => {
+                try {
+                    const res = await fetch('data/Payments.csv?t=' + Date.now());
+                    if (!res.ok) throw new Error("Failed to load data/Payments.csv");
+                    const txt = await res.text();
+                    const data = await parseCSV(txt);
+                    setPayDataRaw(data);
+                } catch (e) {
+                    console.error(e);
+                    setStatus("ERROR: " + e.message);
+                }
+            };
+
+            const fetchShopifyErrors = async () => {
+                try {
+                    const res = await fetch('/api/shopify-errors');
+                    if (!res.ok) throw new Error("Failed to fetch Shopify Errors");
+                    const data = await res.json();
+                    setShopifyErrors(data);
+                } catch (e) {
+                    console.error(e);
+                    alert("Failed to load Shopify Errors: " + e.message);
+                }
+            };
+
+            const handlePaymentUpload = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = async (evt) => {
+                    const txt = evt.target.result;
+                    const data = await parseCSV(txt);
+                    setPayDataRaw(data); // This will trigger useEffect -> processData
+                };
+                reader.readAsText(file);
+            };
+
+            const parseAmount = (val) => {
+                if (val === null || val === undefined) return 0;
+                if (typeof val === 'number') return val;
+                return parseFloat(String(val).replace(/,/g, '')) || 0;
+            };
+
+            const processData = (sapData, payData, errorData = []) => {
+                try {
+                    // Globals
+                    const batches = [...new Set(payData.map(r => r['Batch Number']).filter(Boolean))];
+                    const batchDisplay = batches.length === 1 ? batches[0] : (batches.length > 1 ? "Multiple" : "-");
+
+                    const customers = [...new Set(sapData.map(r => r['ShortName']).filter(Boolean))];
+                    const custDisplay = customers.length === 1 ? customers[0] : (customers.length > 0 ? "Multiple" : "-");
+
+                    // Calc Date Range from Payment Data
+                    let dateRange = "-";
+                    try {
+                        const dates = payData
+                            .map(r => r['Creation Date'])
+                            .filter(Boolean)
+                            .map(d => {
+                                // Handle multiple formats
+                                const datePart = d.split(' ')[0];
+
+                                // Format 1: DD/MM/YYYY (e.g. 25/01/2026)
+                                if (datePart.includes('/')) {
+                                    const parts = datePart.split('/');
+                                    if (parts.length === 3) return new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
+                                }
+
+                                // Format 2: YYYY-MM-DD (e.g. 2026-02-02)
+                                if (datePart.includes('-')) {
+                                    const parts = datePart.split('-');
+                                    if (parts.length === 3) return new Date(datePart);
+                                }
+
+                                return new Date(d); // Fallback to standard parser
+                            })
+                            .filter(d => d && !isNaN(d.getTime()));
+
+                        if (dates.length > 0) {
+                            const minDate = new Date(Math.min(...dates));
+                            const maxDate = new Date(Math.max(...dates));
+                            // Format: DD/MM/YYYY
+                            const fmtD = d => d.toLocaleDateString('en-GB');
+                            dateRange = `${fmtD(minDate)} - ${fmtD(maxDate)}`;
+                            if (minDate.getTime() === maxDate.getTime()) dateRange = fmtD(minDate);
+                        }
+                    } catch (e) {
+                        console.warn("Date parsing error", e);
+                    }
+
+                    // Reconciliation
+                    const payMap = new Map();
+                    payData.forEach((row, rawIdx) => {
+                        const ref = row['Merchant Reference'];
+                        if (ref && ref.includes('-')) {
+                            payMap.set(ref.split('-')[1], row);
+                        } else if (row['Type'] === 'Fee') {
+                            payMap.set('Fee_' + rawIdx, row); // Guarantee uniqueness for fees without refs
+                        }
+                    });
+
+
+                    let totalSap = 0, totalPay = 0;
+                    const usedPayIds = new Set();
+
+
+                    // 1. Process SAP Rows (Matched & Open)
+                    const sapRows = sapData.filter(r => r['TransId'] && parseAmount(r['ReconcileAmount']) !== 0).map((sapRow, idx) => {
+                        let paymentId = null;
+                        try {
+                            // Try to extract payment_id from Memo
+                            let memo = sapRow['Memo'] || "";
+
+                            // 1. Aggressive Clean for JSON parsing
+                            // Remove backslashes completely, transform "" to "
+                            let cleanMemo = memo.replace(/\\/g, '').replace(/""/g, '"');
+                            // If it starts with "{" and ends with "}" (ignoring outer quotes from string), try parse
+                            if (cleanMemo.includes('{') && cleanMemo.includes('}')) {
+                                try {
+                                    // Extract the JSON object part
+                                    const jsonPart = cleanMemo.substring(cleanMemo.indexOf('{'), cleanMemo.lastIndexOf('}') + 1);
+                                    const parsed = JSON.parse(jsonPart);
+                                    if (parsed.payment_id) paymentId = parsed.payment_id;
+                                    // If still null, try without underscores if applicable or other fields? 
+                                    // But user asked for specific ID.
+                                } catch (e) {
+                                    console.warn("JSON Parse failed for memo:", memo, e);
+                                }
+                            }
+
+                            // 2. Regex Fallback if JSON failed
+                            if (!paymentId) {
+                                // Match: payment_id (any chars) (quote) (CAPTURE) (quote)
+                                // Handle both " and ' quotes
+                                const regex = /payment_id.*?["']([^"'\s,]{5,})["']/;
+                                const match = cleanMemo.match(regex) || memo.match(regex);
+                                if (match && match[1]) {
+                                    paymentId = match[1];
+                                }
+                            }
+                        } catch (e) { }
+
+                        const rawAmt = parseAmount(sapRow['ReconcileAmount']);
+                        const creditOrDebit = sapRow['CreditOrDebit'];
+
+                        let sapNet;
+                        if (!creditOrDebit) {
+                            sapNet = rawAmt;
+                        } else {
+                            sapNet = creditOrDebit === 'codDebit' ? rawAmt : -rawAmt;
+                        }
+
+                        const row = {
+                            id: 's_' + idx,
+                            paymentId: paymentId || '-',
+                            // Keep original raw data for JSON generation
+                            raw: {
+                                ShortName: sapRow['ShortName'],
+                                TransId: parseInt(parseAmount(sapRow['TransId'])), // Handle "51,838" -> 51838
+                                TransRowId: parseInt(sapRow['TransRowId']),
+                                SrcObjTyp: sapRow['SrcObjTyp'],
+                                SrcObjAbs: parseInt(parseAmount(sapRow['SrcObjAbs'])),
+                                CreditOrDebit: creditOrDebit,
+                                ReconcileAmount: rawAmt,
+                            },
+
+                            sapDoc: sapRow['TransId'], // Display TransId as key reference
+                            sapDoc: sapRow['TransId'], // Display TransId as key reference
+                            sapDate: sapRow['RefDate'] ? new Date(sapRow['RefDate']).toLocaleDateString('en-GB') : '-', // Format SAP Date
+                            sapAmount: sapNet,
+                            payAmount: 0,
+                            diff: sapNet,
+                            status: 'Pending SAP Reco',
+                            selected: false,
+                            remarks: sapRow['Memo'] || '-',
+                            ref1: sapRow['SrcObjAbs'] || '-', // Use SrcObjAbs as Reference
+                            glAcct: sapRow['ShortName'] || '-'
+                        };
+
+                        totalSap += sapNet;
+
+                        if (paymentId) {
+                            const match = payMap.get(paymentId);
+                            if (match && match['Type'] !== 'Refunded') {
+                                usedPayIds.add(paymentId);
+                                const payNet = (parseFloat(match['Net Credit (NC)']) || 0) - (parseFloat(match['Net Debit (NC)']) || 0);
+                                const chargeAmt = Math.abs((parseFloat(match['Commission (NC)']) || 0) +
+                                    (parseFloat(match['Markup (NC)']) || 0) +
+                                    (parseFloat(match['Scheme Fees (NC)']) || 0) +
+                                    (parseFloat(match['Interchange (NC)']) || 0));
+
+                                row.status = 'Matched';
+                                row.payDate = match['Transaction Date']; // Add Pay Date
+                                row.diff = chargeAmt; // User wants exact charges from bank file
+
+                                // If the remaining SAP Amount perfectly equals the exact charges, 
+                                // it means the principal was already reconciled (Step 1 is done).
+                                if (Math.abs(Math.abs(sapNet) - chargeAmt) < 0.05) {
+                                    row.payAmount = chargeAmt; // "pay amount and service charges to be same"
+                                    row.isExceptionChargeOnly = true;
+                                } else {
+                                    row.payAmount = payNet; // Standard Full Reconcile
+                                    row.isExceptionChargeOnly = false;
+                                }
+
+                                row.selected = true; // Auto-select matched
+
+                                totalPay += payNet;
+                            }
+                        }
+
+                        // Special Rule: Incoming Payments - C000007 OR Adyen Charges
+                        // Show in Matched tab but unchecked by default
+                        const memoStr = sapRow['Memo'] || "";
+                        if (memoStr.includes("Incoming Payments - C000007") || memoStr.includes("Adyen Charges") || memoStr.includes("A/R Credit Memos")) {
+                            row.status = 'Matched';
+                            row.selected = false;
+                            // Set Payment ID to Memo if it's currently empty/dash
+                            if (row.paymentId === '-' || !row.paymentId) {
+                                row.paymentId = memoStr;
+                            }
+                        }
+
+                        return row;
+                    });
+
+                    // 2. Process Pending in Shopify
+                    const unmatchedPayRows = [];
+                    payMap.forEach((payRow, id) => {
+                        if (!usedPayIds.has(id)) {
+                            const payNet = (parseFloat(payRow['Net Credit (NC)']) || 0) - (parseFloat(payRow['Net Debit (NC)']) || 0);
+
+                            // Check for Integration Failure / Pending
+                            let status = 'Pending in Shopify'; // Grouping Key
+                            let syncStatus = 'Pending at Shopify'; // Default Display Text
+                            let failMsg = '';
+
+                            // Try to find match in errorData
+                            const matchErr = errorData.find(e => {
+                                const ref = (e.payment_reference || "").trim().toLowerCase();
+                                const webRef = (e.Web_Order_ID2 || "").trim().toLowerCase();
+                                const searchId = id.trim().toLowerCase();
+                                return ref.includes(searchId) || (webRef && webRef.includes(searchId));
+                            });
+
+                            if (matchErr) {
+                                syncStatus = matchErr.TC_SyncStatus || 'Unknown';
+                                failMsg = matchErr.TC_Message; // Store for tooltip
+                            }
+
+                            // Lookup in SAP Data using same extraction logic
+                            let sapInvDate = '-';
+                            const matchSap = sapData.find(sapRow => {
+                                let paymentId = null;
+                                let memo = sapRow['Memo'] || "";
+                                let cleanMemo = memo.replace(/\\/g, '').replace(/""/g, '"');
+                                if (cleanMemo.includes('{') && cleanMemo.includes('}')) {
+                                    try {
+                                        const jsonPart = cleanMemo.substring(cleanMemo.indexOf('{'), cleanMemo.lastIndexOf('}') + 1);
+                                        const parsed = JSON.parse(jsonPart);
+                                        if (parsed.payment_id) paymentId = parsed.payment_id;
+                                    } catch (e) { }
+                                }
+                                if (!paymentId) {
+                                    const regex = /payment_id.*?["']([^"'\s,]{5,})["']/;
+                                    const match = cleanMemo.match(regex) || memo.match(regex);
+                                    if (match && match[1]) paymentId = match[1];
+                                }
+                                return paymentId === id;
+                            });
+
+                            if (matchSap) {
+                                sapInvDate = matchSap['RefDate'] ? new Date(matchSap['RefDate']).toLocaleDateString('en-GB') : '-';
+                            }
+
+                            if (payRow['Type'] === 'Settled' && syncStatus === 'Ready') {
+                                return;
+                            }
+
+                            unmatchedPayRows.push({
+                                id: 'p_' + id,
+                                paymentId: id,
+                                sapDoc: '-',
+                                sapDate: sapInvDate,
+                                sapAmount: 0,
+                                sapAmount: 0,
+                                payAmount: payNet,
+                                payType: payRow['Type'] || '-',
+                                payDate: payRow['Creation Date'], // Add Pay Date
+                                diff: 0 - payNet,
+                                status: status,
+                                syncStatus: syncStatus,
+                                selected: false,
+                                batchNum: payRow['Batch Number'] || '-',
+                                payMethod: payRow['Payment Method'] || '-',
+                                merchRef: payRow['Merchant Reference'] || '-',
+                                failMsg: failMsg
+                            });
+                        }
+                    });
+
+                    const allRows = [...sapRows, ...unmatchedPayRows];
+
+                    setData(allRows);
+                    setGlobalStats({
+                        batch: batchDisplay,
+
+                        cust: custDisplay,
+                        dateRange,
+                        totalSap,
+                        totalPay,
+                        variance: totalSap - totalPay,
+                        count: allRows.filter(r => r.status === 'Matched').length
+                    });
+
+                    const calcTotal = (items) => items.reduce((acc, r) => {
+                        if (!r.selected) return acc;
+                        const val = r.status === 'Matched' ? r.payAmount : r.sapAmount;
+                        return acc + val;
+                    }, 0);
+
+                    setSelectedTotal(calcTotal(allRows));
+
+                    setStatus("READY");
+                } catch (e) {
+                    console.error(e);
+                    setStatus("ERROR: " + e.message);
+                }
+            };
+
+            const handleAmountChange = (id, newVal) => {
+                const amount = parseFloat(newVal) || 0;
+                const newData = data.map(r => {
+                    if (r.id === id) {
+                        return { ...r, payAmount: amount, diff: r.sapAmount - amount };
+                    }
+                    return r;
+                });
+                setData(newData);
+
+                // Recalc Total
+                const calcTotal = (items) => items.reduce((acc, r) => {
+                    if (!r.selected) return acc;
+                    const val = r.status === 'Matched' ? r.payAmount : r.sapAmount;
+                    return acc + val;
+                }, 0);
+                setSelectedTotal(calcTotal(newData));
+            };
+
+            const toggleRow = (id) => {
+                const newData = data.map(r => {
+                    if (r.id === id) return { ...r, selected: !r.selected };
+                    return r;
+                });
+                setData(newData);
+
+                // Recalc Total
+                const calcTotal = (items) => items.reduce((acc, r) => {
+                    if (!r.selected) return acc;
+                    const val = r.status === 'Matched' ? r.payAmount : r.sapAmount;
+                    return acc + val;
+                }, 0);
+
+                setSelectedTotal(calcTotal(newData));
+            };
+
+            const handleSelectAll = (selectAll) => {
+                const newData = data.map(r => {
+                    if (r.status === 'Matched') {
+                        return { ...r, selected: selectAll };
+                    }
+                    return r;
+                });
+                setData(newData);
+
+                const calcTotal = (items) => items.reduce((acc, r) => {
+                    if (!r.selected) return acc;
+                    const val = r.status === 'Matched' ? r.payAmount : r.sapAmount;
+                    return acc + val;
+                }, 0);
+                setSelectedTotal(calcTotal(newData));
+            };
+
+            // --- Wizard State ---
+            const [wizardOpen, setWizardOpen] = useState(false);
+            const [wizardStep, setWizardStep] = useState(1);
+            const [stepStatus, setStepStatus] = useState({ 1: false, 2: false, 3: false }); // true = complete
+            const [isPosting, setIsPosting] = useState({ 1: false, 2: false, 3: false }); // true = spinning
+            const [step2Inputs, setStep2Inputs] = useState({
+                chargesShortName: localStorage.getItem('chargesShortName') || 'C000007', // Default or loaded
+                adyenVendor: localStorage.getItem('adyenVendor') || 'S000465'
+            });
+            const [step3Inputs, setStep3Inputs] = useState({ transId: '' });
+
+            const findTransIdInSap = async () => {
+                try {
+                    // Calculate target amount from selected rows
+                    const selectedRows = data.filter(r => r.selected && (r.status === 'Matched'));
+                    const totalCharges = selectedRows.reduce((acc, r) => acc + (r.diff > 0.001 ? r.diff : 0), 0);
+                    const targetAmount = parseFloat(totalCharges.toFixed(2));
+
+                    if (targetAmount <= 0) {
+                        alert("No charges calculated, cannot auto-find.");
+                        return;
+                    }
+
+                    // 1. Fetch latest SAP data
+                    let btn = document.getElementById('btn-auto-find');
+                    if (btn) btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Searching SAP...';
+
+                    const res = await fetch('/api/sap-data');
+                    if (!res.ok) throw new Error("Failed to load SAP Data");
+                    const latestSapData = await res.json();
+
+                    // 2. Scan for matching Journal Entry
+                    const match = latestSapData.find(row => {
+                        if (row['SrcObjTyp'] !== '30') return false;
+                        if (row['CreditOrDebit'] !== 'codCredit') return false;
+
+                        let amtStr = row['ReconcileAmount'] !== undefined ? String(row['ReconcileAmount']).replace(/,/g, '') : "0";
+                        let sapAmt = parseFloat(amtStr);
+
+                        // Strict equality or very close epsilon
+                        return Math.abs(sapAmt - targetAmount) < 0.01;
+                    });
+
+                    if (match) {
+                        let transIdStr = String(match['TransId']).replace(/,/g, '');
+                        setStep3Inputs({ ...step3Inputs, transId: transIdStr });
+                        // alert("Found matching TransId: " + transIdStr);
+                    } else {
+                        alert("Could not find a matching Journal Entry in SAP for Amount: " + targetAmount + ". Please ensure it was posted successfully.");
+                    }
+
+                    if (btn) btn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> Auto-Find from SAP';
+                } catch (e) {
+                    console.error("Auto-find failed:", e);
+                    alert("Error finding TransId: " + e.message);
+                    let btn = document.getElementById('btn-auto-find');
+                    if (btn) btn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> Auto-Find from SAP';
+                }
+            };
+
+            // --- Wizard Logic ---
+
+            const openWizard = () => {
+                const selectedRows = data.filter(r => r.selected && (r.status === 'Matched' || r.status === 'Unmatched GL'));
+                if (selectedRows.length === 0) {
+                    alert("No rows selected for posting.");
+                    return;
+                }
+
+                // Filter out the generic aggregate rows for the check
+                const actualTxRows = selectedRows.filter(r => !(r.remarks || "").includes("Incoming Payments - C000007") && !(r.remarks || "").includes("Adyen Charges") && !(r.remarks || "").includes("A/R Credit Memos"));
+
+                // Check if all selected rows are purely charge reconciliations
+                // (i.e. exception case where payAmount perfectly equals the diff/charges)
+                const isOnlyCharges = actualTxRows.length > 0 && actualTxRows.every(r => r.isExceptionChargeOnly);
+
+                if (isOnlyCharges) {
+                    // Fast-Forward to Step 2
+                    setStepStatus({ 1: true, 2: false, 3: false });
+                    setWizardStep(2);
+                } else {
+                    // Standard flow
+                    setStepStatus({ 1: false, 2: false, 3: false });
+                    setWizardStep(1);
+                }
+
+                setStep3Inputs({ transId: '' });
+                setWizardOpen(true);
+            };
+
+            const closeWizard = () => setWizardOpen(false);
+
+            const getStep1Payload = () => {
+                const selectedRows = data.filter(r => r.selected && (r.status === 'Matched' || r.status === 'Unmatched GL'));
+                const internalRows = selectedRows.map(r => {
+                    if (!r.raw) return null;
+                    return {
+                        "Selected": "tYES",
+                        "ShortName": r.raw.ShortName,
+                        "TransId": r.raw.TransId,
+                        "TransRowId": r.raw.TransRowId,
+                        "SrcObjTyp": r.raw.SrcObjTyp,
+                        "SrcObjAbs": r.raw.SrcObjAbs,
+                        "CreditOrDebit": r.raw.CreditOrDebit,
+                        "ReconcileAmount": !r.raw.CreditOrDebit 
+                            ? (r.status === 'Matched' ? r.payAmount : r.sapAmount) 
+                            : (r.status === 'Matched' ? Math.abs(r.payAmount) : Math.abs(r.sapAmount)),
+                        "CashDiscount": null
+                    };
+                }).filter(Boolean);
+
+                return {
+                    "ReconDate": new Date().toISOString().split('T')[0] + "T00:00:00Z",
+                    "CardOrAccount": "coaCard",
+                    "InternalReconciliationOpenTransRows": internalRows
+                };
+            };
+
+            const handleStep1Download = () => {
+                downloadJson(getStep1Payload(), `Step1_NetSales_${Date.now()}.json`);
+            };
+
+            const handleStep1Post = async () => {
+                if (window.__postLock1) return;
+                window.__postLock1 = true;
+                setIsPosting(prev => ({ ...prev, 1: true }));
+                try {
+                    const res = await fetch('/api/post-step1', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(getStep1Payload())
+                    });
+                    const d = await res.json();
+                    if (res.ok) alert("SAP API Success: " + d.message);
+                    else alert("SAP API Error: " + (d.detail || res.statusText));
+                } catch (e) {
+                    alert("Network Error: " + e.message);
+                } finally {
+                    window.__postLock1 = false;
+                    setIsPosting(prev => ({ ...prev, 1: false }));
+                }
+            };
+
+            const getStep2Payload = () => {
+                const selectedRows = data.filter(r => r.selected && (r.status === 'Matched'));
+                let totalCharges = selectedRows.reduce((acc, r) => acc + (r.diff > 0.001 ? r.diff : 0), 0);
+                totalCharges = parseFloat(totalCharges.toFixed(2));
+
+                if (totalCharges <= 0) return null;
+
+                const memoSuffix = globalStats.batch && globalStats.batch !== '-' && globalStats.batch !== 'N/A'
+                    ? `Batch ${globalStats.batch}` : 'Auto Generated';
+
+                const headerMemo = `Adyen Charges - ${memoSuffix}`;
+
+                return {
+                    "ReferenceDate": new Date().toISOString().split('T')[0] + "T00:00:00Z",
+                    "Memo": headerMemo,
+                    "JournalEntryLines": [
+                        {
+                            "ShortName": step2Inputs.chargesShortName,
+                            "Debit": 0,
+                            "Credit": totalCharges,
+                            "LineMemo": headerMemo
+                        },
+                        {
+                            "ShortName": step2Inputs.adyenVendor,
+                            "Debit": totalCharges,
+                            "Credit": 0,
+                            "LineMemo": headerMemo
+                        }
+                    ]
+                };
+            };
+
+            const handleStep2Download = () => {
+                const payload = getStep2Payload();
+                if (!payload) return alert("No calculated charges to post!");
+
+                localStorage.setItem('chargesShortName', step2Inputs.chargesShortName);
+                localStorage.setItem('adyenVendor', step2Inputs.adyenVendor);
+                downloadJson(payload, `Step2_Charges_JE_${Date.now()}.json`);
+            };
+
+            const handleStep2Post = async () => {
+                const payload = getStep2Payload();
+                if (!payload) return alert("No calculated charges to post!");
+
+                if (window.__postLock2) return;
+                window.__postLock2 = true;
+
+                localStorage.setItem('chargesShortName', step2Inputs.chargesShortName);
+                localStorage.setItem('adyenVendor', step2Inputs.adyenVendor);
+
+                setIsPosting(prev => ({ ...prev, 2: true }));
+                try {
+                    const res = await fetch('/api/post-step2', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+                    });
+                    const d = await res.json();
+                    if (res.ok) alert("SAP API Success: " + d.message);
+                    else alert("SAP API Error: " + (d.detail || res.statusText));
+                } catch (e) {
+                    alert("Network Error: " + e.message);
+                } finally {
+                    window.__postLock2 = false;
+                    setIsPosting(prev => ({ ...prev, 2: false }));
+                }
+            };
+
+            const getStep3Payload = () => {
+                if (!step3Inputs.transId) return "error_transid";
+
+                const selectedRows = data.filter(r => r.selected && (r.status === 'Matched'));
+                const finalTotal = parseFloat(selectedRows.reduce((acc, r) => acc + (r.diff > 0.001 ? r.diff : 0), 0).toFixed(2));
+
+                if (finalTotal <= 0) return "error_nocharges";
+
+                const openTransRows = [];
+                openTransRows.push({
+                    "Selected": "tYES",
+                    "TransId": Number(step3Inputs.transId),
+                    "TransRowId": 0,
+                    "SrcObjTyp": "30",
+                    "ReconcileAmount": finalTotal,
+                    "CreditOrDebit": "codCredit"
+                });
+
+                selectedRows.forEach(r => {
+                    const charge = r.diff;
+                    if (charge > 0.001 && r.raw) {
+                        openTransRows.push({
+                            "Selected": "tYES",
+                            "TransId": r.raw.TransId,
+                            "TransRowId": r.raw.TransRowId,
+                            "SrcObjTyp": r.raw.SrcObjTyp,
+                            "ReconcileAmount": parseFloat(charge.toFixed(2)),
+                            "CreditOrDebit": "codDebit"
+                        });
+                    }
+                });
+
+                return {
+                    "ReconDate": new Date().toISOString().split('T')[0] + "T00:00:00Z",
+                    "CardOrAccount": "coaCard",
+                    "InternalReconciliationOpenTransRows": openTransRows
+                };
+            };
+
+            const handleStep3Download = () => {
+                const payload = getStep3Payload();
+                if (payload === "error_transid") return alert("Please enter the Journal Entry TransId from Step 2.");
+                if (payload === "error_nocharges") return alert("No charges to reconcile.");
+
+                downloadJson(payload, `Step3_Reconciliation_${Date.now()}.json`);
+            };
+
+            const handleStep3Post = async () => {
+                const payload = getStep3Payload();
+                if (payload === "error_transid") return alert("Please enter the Journal Entry TransId from Step 2.");
+                if (payload === "error_nocharges") return alert("No charges to reconcile.");
+
+                if (window.__postLock3) return;
+                window.__postLock3 = true;
+
+                setIsPosting(prev => ({ ...prev, 3: true }));
+                try {
+                    const res = await fetch('/api/post-step3', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+                    });
+                    const d = await res.json();
+                    if (res.ok) alert("SAP API Success: " + d.message);
+                    else alert("SAP API Error: " + (d.detail || res.statusText));
+                } catch (e) {
+                    alert("Network Error: " + e.message);
+                } finally {
+                    window.__postLock3 = false;
+                    setIsPosting(prev => ({ ...prev, 3: false }));
+                }
+            };
+
+            const downloadJson = (obj, filename) => {
+                const blob = new Blob([JSON.stringify(obj, null, 4)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            };
+
+            const autoSaveJson = async (filename, payload) => {
+                try {
+                    await fetch('/api/save-json', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ filename, payload })
+                    });
+                } catch (e) {
+                    console.error("Auto-save failed:", e);
+                }
+            };
+
+            useEffect(() => {
+                if (!wizardOpen) return;
+                
+                const triggerAutoSave = async () => {
+                    let payload = null;
+                    let filename = "";
+
+                    if (wizardStep === 1) {
+                        payload = getStep1Payload();
+                        filename = `step1_payload_auto.json`;
+                    } else if (wizardStep === 2) {
+                        payload = getStep2Payload();
+                        filename = `step2_payload_auto.json`;
+                    } else if (wizardStep === 3) {
+                        payload = getStep3Payload();
+                        if (payload !== "error_transid" && payload !== "error_nocharges") {
+                            filename = `step3_payload_auto.json`;
+                        }
+                    }
+
+                    if (payload && filename) {
+                        await autoSaveJson(filename, payload);
+                    }
+                };
+
+                triggerAutoSave();
+            }, [wizardStep, wizardOpen]);
+
+            const renderWizard = () => {
+                if (!wizardOpen) return null;
+
+                const selectedRows = data.filter(r => r.selected && (r.status === 'Matched' || r.status === 'Unmatched GL'));
+                const totalCount = selectedRows.length;
+                const totalVal = selectedRows.reduce((a, b) => a + (b.status === 'Matched' ? b.payAmount : b.sapAmount), 0);
+
+                // Calculate charges for display in Step 2
+                const totalCharges = selectedRows.reduce((acc, r) => acc + (r.diff > 0.001 ? r.diff : 0), 0);
+
+                return (
+                    <div style={{
+                        position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+                        backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)',
+                        zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center'
+                    }}>
+                        <div style={{
+                            backgroundColor: 'white', borderRadius: '12px', width: '600px',
+                            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)', overflow: 'hidden',
+                            display: 'flex', flexDirection: 'column'
+                        }}>
+                            {/* Header */}
+                            <div style={{ padding: '20px', borderBottom: '1px solid #E5E7EB', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <h3 style={{ margin: 0, color: '#111827' }}>Two stage Reconciliation</h3>
+                                <button onClick={closeWizard} style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontSize: '1.2rem' }}>&times;</button>
+                            </div>
+
+                            {/* Steps Indicator */}
+                            <div style={{ display: 'flex', padding: '20px 40px', justifyContent: 'space-between', position: 'relative' }}>
+                                <div style={{ position: 'absolute', top: '35px', left: '50px', right: '50px', height: '2px', background: '#E5E7EB', zIndex: 0 }}></div>
+                                {[1, 2, 3].map(step => (
+                                    <div key={step} style={{ zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                                        <div style={{
+                                            width: '32px', height: '32px', borderRadius: '50%',
+                                            backgroundColor: stepStatus[step] ? '#10B981' : (wizardStep === step ? 'var(--primary-violet)' : 'white'),
+                                            border: stepStatus[step] || wizardStep === step ? 'none' : '2px solid #E5E7EB',
+                                            color: stepStatus[step] || wizardStep === step ? 'white' : '#9CA3AF',
+                                            display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold'
+                                        }}>
+                                            {stepStatus[step] ? <i className="fa-solid fa-check"></i> : step}
+                                        </div>
+                                        <div style={{ fontSize: '0.8rem', color: wizardStep === step ? 'var(--text-main)' : '#9CA3AF', fontWeight: '600' }}>
+                                            {step === 1 ? 'Reconcile Sales' : (step === 2 ? 'Post Charges' : 'Reconcile Charges')}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* Content */}
+                            <div style={{ padding: '20px 40px', minHeight: '200px' }}>
+                                {wizardStep === 1 && (
+                                    <div>
+                                        <h4 style={{ marginBottom: '12px' }}>Step 1: Reconcile Sales</h4>
+                                        <p style={{ fontSize: '0.9rem', color: '#6B7280', marginBottom: '20px' }}>
+                                            Generate and download the reconciliation JSON for the selected transactions.
+                                        </p>
+                                        <div style={{ background: '#F3F4F6', padding: '16px', borderRadius: '8px', marginBottom: '20px' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                                                <span>Selected Transactions:</span>
+                                                <strong>{totalCount}</strong>
+                                            </div>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                                <span>Total Net Sales:</span>
+                                                <strong>{fmt(totalVal)}</strong>
+                                            </div>
+                                        </div>
+                                        <div style={{ display: 'flex', gap: '8px', flexDirection: 'column' }}>
+                                            <div style={{ display: 'flex', gap: '8px' }}>
+                                                <button className="btn" style={{ flex: 1, backgroundColor: isPosting[1] ? '#9CA3AF' : 'var(--primary-violet)', color: 'white', border: 'none', cursor: isPosting[1] ? 'not-allowed' : 'pointer' }} onClick={handleStep1Post} disabled={isPosting[1]}>
+                                                    {isPosting[1] ? <i className="fa-solid fa-spinner fa-spin"></i> : <i className="fa-solid fa-cloud-arrow-up"></i>} Post API <small>(SAP)</small>
+                                                </button>
+                                            </div>
+                                            <button className="btn btn-primary" style={{ width: '100%' }} onClick={() => { setStepStatus(prev => ({ ...prev, 1: true })); setWizardStep(2); }}>
+                                                Next Step <i className="fa-solid fa-arrow-right"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {wizardStep === 2 && (
+                                    <div>
+                                        <h4 style={{ marginBottom: '12px' }}>Step 2: Post Charges</h4>
+                                        <p style={{ fontSize: '0.9rem', color: '#6B7280', marginBottom: '20px' }}>
+                                            Calculate charges and generate Journal Entries for Adyen.
+                                        </p>
+                                        <div style={{ background: '#F3F4F6', padding: '16px', borderRadius: '8px', marginBottom: '20px' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                                <span>Total Charges:</span>
+                                                <strong className="text-danger">{fmt(totalCharges)}</strong>
+                                            </div>
+                                        </div>
+
+                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '20px' }}>
+                                            <div>
+                                                <label style={{ display: 'block', fontSize: '0.8rem', marginBottom: '4px', fontWeight: 'bold' }}>Charges ShortName</label>
+                                                <input
+                                                    type="text"
+                                                    value={step2Inputs.chargesShortName}
+                                                    readOnly
+                                                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #D1D5DB', backgroundColor: '#F3F4F6', color: '#6B7280' }}
+                                                />
+                                            </div>
+                                            <div>
+                                                <label style={{ display: 'block', fontSize: '0.8rem', marginBottom: '4px', fontWeight: 'bold' }}>Adyen Vendor Code</label>
+                                                <input
+                                                    type="text"
+                                                    value={step2Inputs.adyenVendor}
+                                                    readOnly
+                                                    style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #D1D5DB', backgroundColor: '#F3F4F6', color: '#6B7280' }}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div style={{ display: 'flex', gap: '8px', flexDirection: 'column' }}>
+                                            <div style={{ display: 'flex', gap: '8px' }}>
+                                                <button className="btn" style={{ flex: 1, backgroundColor: isPosting[2] ? '#9CA3AF' : 'var(--primary-violet)', color: 'white', border: 'none', cursor: isPosting[2] ? 'not-allowed' : 'pointer' }} onClick={handleStep2Post} disabled={isPosting[2]}>
+                                                    {isPosting[2] ? <i className="fa-solid fa-spinner fa-spin"></i> : <i className="fa-solid fa-cloud-arrow-up"></i>} Post API <small>(SAP)</small>
+                                                </button>
+                                            </div>
+                                            <button className="btn btn-primary" style={{ width: '100%' }} onClick={() => { setStepStatus(prev => ({ ...prev, 2: true })); setWizardStep(3); }}>
+                                                Next Step <i className="fa-solid fa-arrow-right"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {wizardStep === 3 && (
+                                    <div>
+                                        <h4 style={{ marginBottom: '12px' }}>Step 3: Reconcile Charges</h4>
+                                        <p style={{ fontSize: '0.9rem', color: '#6B7280', marginBottom: '20px' }}>
+                                            Reconcile the charges against the Adyen Vendor account.
+                                        </p>
+
+                                        <div style={{ marginBottom: '20px' }}>
+                                            <label style={{ display: 'block', fontSize: '0.8rem', marginBottom: '4px', fontWeight: 'bold' }}>
+                                                Journal Entry TransId (from Step 2)
+                                            </label>
+                                            <div style={{ display: 'flex', gap: '8px' }}>
+                                                <input
+                                                    type="text"
+                                                    placeholder="Enter SAP TransId..."
+                                                    value={step3Inputs.transId}
+                                                    onChange={e => setStep3Inputs({ ...step3Inputs, transId: e.target.value })}
+                                                    style={{ flex: 1, padding: '10px', borderRadius: '6px', border: '1px solid #D1D5DB', fontSize: '1rem' }}
+                                                />
+                                                <button id="btn-auto-find" className="btn btn-secondary" onClick={findTransIdInSap} style={{ padding: '0 20px', whiteSpace: 'nowrap', border: '1px solid #D1D5DB', background: 'white', cursor: 'pointer', borderRadius: '6px' }}>
+                                                    <i className="fa-solid fa-magnifying-glass"></i> Auto-Find from SAP
+                                                </button>
+                                            </div>
+                                            <div style={{ fontSize: '0.75rem', color: '#9CA3AF', marginTop: '4px' }}>
+                                                Use Auto-Find to fetch the latest SAP data and dynamically locate the TransId.
+                                            </div>
+                                        </div>
+
+                                        <div style={{ display: 'flex', gap: '8px', flexDirection: 'column' }}>
+                                            <div style={{ display: 'flex', gap: '8px' }}>
+                                                <button className="btn" style={{ flex: 1, backgroundColor: isPosting[3] ? '#9CA3AF' : 'var(--primary-violet)', color: 'white', border: 'none', cursor: isPosting[3] ? 'not-allowed' : 'pointer' }} onClick={handleStep3Post} disabled={isPosting[3]}>
+                                                    {isPosting[3] ? <i className="fa-solid fa-spinner fa-spin"></i> : <i className="fa-solid fa-cloud-arrow-up"></i>} Post API <small>(SAP)</small>
+                                                </button>
+                                            </div>
+                                            <button className="btn btn-primary" style={{ width: '100%' }} onClick={() => { setStepStatus(prev => ({ ...prev, 3: true })); closeWizard(); }}>
+                                                Finish Reconcilation <i className="fa-solid fa-check"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Footer */}
+                            <div style={{ padding: '16px 20px', background: '#F9FAFB', borderTop: '1px solid #E5E7EB', display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+                                {stepStatus[3] ? (
+                                    <button className="btn btn-primary" onClick={closeWizard}>Done</button>
+                                ) : (
+                                    <button className="btn" onClick={closeWizard} style={{ background: 'white', border: '1px solid #D1D5DB' }}>Cancel</button>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            const handlePostSap = () => {
+                openWizard();
+            };
+
+            const renderShopifyErrors = () => {
+                const filteredErrors = shopifyErrors.filter(err => {
+                    if (shopifyTab === 'Error Orders') return !err.ERP_Invoice_ID; // Show only if Invoice ID is null
+                    return true;
+                });
+
+                return (
+                    <div className="table-section" style={{ marginTop: '0px' }}>
+                        <div className="table-header-row">
+                            <span className="card-title">Shopify Integration Details</span>
+
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                                {['Error Orders', 'All Orders'].map(tab => (
+                                    <button
+                                        key={tab}
+                                        onClick={() => setShopifyTab(tab)}
+                                        style={{
+                                            padding: '6px 12px',
+                                            borderRadius: '6px',
+                                            border: 'none',
+                                            fontSize: '0.75rem',
+                                            fontWeight: '600',
+                                            cursor: 'pointer',
+                                            backgroundColor: shopifyTab === tab ? 'var(--primary-violet)' : 'transparent',
+                                            color: shopifyTab === tab ? 'white' : 'var(--text-subtle)',
+                                            transition: 'all 0.2s'
+                                        }}
+                                    >
+                                        {tab}
+                                    </button>
+                                ))}
+                                <button className="btn" onClick={fetchShopifyErrors} style={{ background: 'white', border: '1px solid #E5E7EB', fontSize: '0.75rem', marginLeft: '12px' }}>
+                                    <i className="fa-solid fa-rotate"></i> Refresh
+                                </button>
+                            </div>
+                        </div>
+                        <div className="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Order ID</th>
+                                        <th>Web Order ID</th>
+                                        {shopifyTab === 'All Orders' && <th>SAP Invoice</th>}
+                                        <th>Payment Ref</th>
+                                        <th>Product Details</th>
+                                        <th>Error Message</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {filteredErrors.map((err, idx) => (
+                                        <tr key={idx}>
+                                            <td style={{ whiteSpace: 'nowrap', fontSize: '0.85rem' }}>
+                                                {err.date_created ? (
+                                                    <div style={{ lineHeight: '1.2' }}>
+                                                        <div style={{ fontWeight: '500' }}>{new Date(err.date_created).toLocaleDateString()}</div>
+                                                        <div style={{ fontSize: '0.85em', color: '#64748b' }}>{new Date(err.date_created).toLocaleTimeString()}</div>
+                                                    </div>
+                                                ) : '-'}
+                                            </td>
+                                            <td>{err.order_id}</td>
+                                            <td>{err.Web_Order_ID2}</td>
+                                            {shopifyTab === 'All Orders' && <td>{err.ERP_Invoice_ID}</td>}
+                                            <td><span style={{ fontFamily: 'monospace', color: '#636e72', fontSize: '0.9em' }}>{err.payment_reference || '-'}</span></td>
+                                            <td>
+                                                <div style={{ fontWeight: '600' }}>{err.ERP_SKU_Code}</div>
+                                                <div style={{ fontSize: '0.8em', color: '#64748b' }}>{err.title}</div>
+                                                <div style={{ fontSize: '0.8em' }}>Qty: {parseInt(err.quantity)}</div>
+                                            </td>
+                                            <td style={{ maxWidth: '400px', whiteSpace: 'normal' }}>
+                                                <div style={{ fontWeight: 'bold', color: '#EF4444', marginBottom: '4px' }}>{err.TC_Message}</div>
+                                                {err.TC_SyncStatus && (
+                                                    <span style={{
+                                                        fontSize: '0.7em',
+                                                        background: '#fee2e2',
+                                                        color: '#b91c1c',
+                                                        padding: '2px 6px',
+                                                        borderRadius: '4px',
+                                                        fontWeight: '600'
+                                                    }}>
+                                                        {err.TC_SyncStatus}
+                                                    </span>
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                    {filteredErrors.length === 0 && (
+                                        <tr><td colSpan="6" style={{ textAlign: 'center', padding: '40px', color: '#94a3b8' }}>No records found.</td></tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                );
+            };
+
+            const fmt = (n) => n?.toLocaleString('en-US', { style: 'currency', currency: 'AED' });
+
+            if (status.startsWith("ERROR")) return (
+                <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', color: '#EF4444' }}>
+                    <i className="fa-solid fa-triangle-exclamation" style={{ fontSize: '2rem', marginBottom: '1rem' }}></i>
+                    <div style={{ fontWeight: '600', marginBottom: '8px' }}>Error Loading Data</div>
+                    <div style={{ fontFamily: 'monospace', background: '#fee2e2', padding: '8px', borderRadius: '6px', fontSize: '0.9rem' }}>{status}</div>
+                    <button className="btn btn-primary" style={{ marginTop: '1rem' }} onClick={() => window.location.reload()}>Retry</button>
+                </div>
+            );
+
+            if (status !== "READY") return <div style={{ height: '100vh', display: 'flex', alignItems: 'center' }}><div className="spinner"></div></div>;
+
+            // --- Column Definitions ---
+            const columns = {
+                'Matched': [
+                    { header: '#', render: (r, i) => i + 1, align: 'center' },
+                    { header: 'Trans ID', render: r => r.sapDoc },
+                    { header: 'Date', render: r => r.sapDate || r.payDate || '-' }, // Show SAP Date or Pay Date
+                    { header: 'Reference', render: r => <span style={{ fontFamily: 'monospace', color: '#636e72', fontSize: '0.85em', whiteSpace: 'nowrap' }}>{r.paymentId}</span>, width: 'auto' },
+                    { 
+                        header: 'SAP Amount', 
+                        align: 'right', 
+                        render: r => {
+                            if (r.sapAmount < 0) {
+                                return (
+                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }}>
+                                        <span>{fmt(r.sapAmount)}</span>
+                                        <button 
+                                            className="btn" 
+                                            style={{ padding: '2px 8px', fontSize: '0.8rem', border: '1px solid #D1D5DB', background: 'white', cursor: 'pointer', borderRadius: '4px', color: '#6B7280' }}
+                                            onClick={(e) => { 
+                                                e.stopPropagation(); 
+                                                handleAmountChange(r.id, r.sapAmount); 
+                                                const inputEl = document.getElementById('input_' + r.id);
+                                                if (inputEl) inputEl.value = r.sapAmount;
+                                            }}
+                                            title="Copy to Pay Amount"
+                                        >
+                                            <i className="fa-solid fa-arrow-right"></i>
+                                        </button>
+                                    </div>
+                                );
+                            }
+                            return fmt(r.sapAmount);
+                        }
+                    },
+                    {
+                        header: 'Pay Amount',
+                        align: 'right',
+                        render: r => {
+                            const remarksStr = r.remarks || "";
+                            if (remarksStr.includes("Incoming Payments - C000007") || remarksStr.includes("Adyen Charges") || remarksStr.includes("A/R Credit Memos")) {
+                                return (
+                                    <input
+                                        id={'input_' + r.id}
+                                        type="number"
+                                        defaultValue={r.payAmount}
+                                        onBlur={(e) => handleAmountChange(r.id, e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') handleAmountChange(r.id, e.currentTarget.value);
+                                        }}
+                                        style={{
+                                            width: '80px',
+                                            textAlign: 'right',
+                                            padding: '2px 4px',
+                                            border: '1px solid #ccc',
+                                            borderRadius: '4px',
+                                            fontSize: '0.9em'
+                                        }}
+                                        onClick={(e) => e.stopPropagation()}
+                                    />
+                                );
+                            }
+                            return fmt(r.payAmount);
+                        }
+                    },
+                    // { header: 'Status', render: r => <span style={{ fontSize: '0.9em', fontWeight: '700', color: '#10B981' }}>{r.status}</span> }, // Removed
+                    {
+                        header: 'Charges',
+                        align: 'right',
+                        render: r => {
+                            if (r.sapAmount < 0) return '-';
+                            return <span style={{ fontWeight: '700', color: Math.abs(r.diff) > 0.01 ? '#EF4444' : '#94A3B8' }}>{fmt(r.diff)}</span>;
+                        }
+                    },
+                    {
+                        header: '% Charges',
+                        align: 'right',
+                        render: r => {
+                            if (!r.sapAmount || r.sapAmount < 0) return '-';
+                            const pct = ((r.diff / r.sapAmount) * 100).toFixed(2);
+                            return <span style={{ color: '#64748b', fontSize: '0.85em' }}>{pct}%</span>;
+                        }
+                    }
+                ],
+                'Pending in Shopify': [
+                    { header: '#', render: (r, i) => i + 1, align: 'center' },
+                    { header: 'Merch Ref', render: r => r.merchRef },
+                    { header: 'Date', render: r => r.payDate || '-' },
+                    { header: 'SAP Inv Date', render: r => r.sapDate },
+                    { header: 'Type', render: r => r.payType },
+                    { header: 'Batch No.', render: r => r.batchNum },
+                    { header: 'Pay Method', render: r => r.payMethod },
+                    { header: 'Pay Amount', align: 'right', render: r => fmt(r.payAmount) },
+                    {
+                        header: 'Status', render: r => {
+                            const s = (r.syncStatus || "").toLowerCase();
+                            const isError = s.includes('error') || s.includes('fail');
+                            let displayTxt = r.syncStatus;
+                            if (r.syncStatus !== 'Pending at Shopify') {
+                                displayTxt = `SAPerror ${r.syncStatus}`;
+                            }
+                            if (isError) {
+                                return <span title={r.failMsg} style={{ fontSize: '0.9em', fontWeight: '700', color: '#B91C1C', background: '#FEE2E2', padding: '2px 6px', borderRadius: '4px', cursor: 'help' }}>{displayTxt}</span>;
+                            }
+                            if (r.syncStatus === 'Pending at Shopify') {
+                                return <span style={{ fontSize: '0.9em', fontWeight: '700', color: '#92400E', background: '#FEF3C7', padding: '2px 6px', borderRadius: '4px' }}>{displayTxt}</span>;
+                            }
+                            return <span style={{ fontSize: '0.9em', fontWeight: '700', color: '#EF4444' }}>{displayTxt}</span>;
+                        }
+                    }
+                ],
+                'Pending SAP Reco': [
+                    { header: '#', render: (r, i) => i + 1, align: 'center' },
+                    { header: 'Trans ID', render: r => r.sapDoc },
+                    { header: 'Date', render: r => r.sapDate || '-' },
+                    { header: 'SrcObjAbs', render: r => r.ref1 },
+                    { header: 'Memo', render: r => <span style={{ fontSize: '0.8em' }}>{r.remarks}</span> },
+                    { header: 'Amount', align: 'right', render: r => fmt(r.sapAmount) },
+                    { header: 'Status', render: r => <span style={{ fontSize: '0.9em', fontWeight: '700', color: '#3B82F6' }}>{r.status}</span> }
+                ]
+            };
+
+            const activeCols = columns[activeTab] || columns['Matched'];
+
+            const renderHome = () => {
+                return (
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: '40px', marginTop: '60px' }}>
+                        <h2 style={{ color: '#4b5563', marginBottom: '20px' }}>Data Integration Flow</h2>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '40px' }}>
+                            {/* Shopify Card */}
+                            <div className="fav-card" style={{ width: '220px', height: '180px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', background: 'white' }}>
+                                <div className="fav-label" style={{ fontSize: '1.2rem', color: '#64748b' }}>Shopify Orders</div>
+                                <div className="fav-title" style={{ fontSize: '3rem', margin: '15px 0' }}>5,240</div>
+                                <div className="fav-sub" style={{ fontSize: '0.9rem' }}>Payment Gateway Report</div>
+                            </div>
+
+                            {/* Arrow */}
+                            <i className="fa-solid fa-arrow-right" style={{ fontSize: '2rem', color: '#cbd5e1' }}></i>
+
+                            {/* BPA Card */}
+                            <div className="fav-card" style={{ width: '220px', height: '180px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', background: 'white' }}>
+                                <div className="fav-label" style={{ fontSize: '1.2rem', color: '#64748b' }}>BPA Orders</div>
+                                <div className="fav-title" style={{ fontSize: '3rem', margin: '15px 0' }}>{shopifyErrors.length > 0 ? shopifyErrors.length : 124}</div>
+                                <div className="fav-sub" style={{ fontSize: '0.9rem' }}>Integration DB</div>
+                            </div>
+
+                            {/* Arrow */}
+                            <i className="fa-solid fa-arrow-right" style={{ fontSize: '2rem', color: '#cbd5e1' }}></i>
+
+                            {/* SAP Card */}
+                            <div className="fav-card" style={{ width: '220px', height: '180px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', background: 'white' }}>
+                                <div className="fav-label" style={{ fontSize: '1.2rem', color: '#64748b' }}>SAP GL Entries</div>
+                                <div className="fav-title" style={{ fontSize: '3rem', margin: '15px 0' }}>5,116</div>
+                                <div className="fav-sub" style={{ fontSize: '0.9rem' }}>General Ledger</div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            const renderReco = () => {
+                return (
+                    <>
+                        {/* Stats Logic */}
+                        <div className="top-row">
+                            {/* ... (Existing Stats Cards) ... */}
+                            <div className="fav-card">
+                                <div className="fav-label">Batch / Date</div>
+                                <div className="fav-title">{globalStats.batch || '-'}</div>
+                                <div className="fav-sub" style={{ fontSize: '0.85rem', marginTop: '4px' }}>{globalStats.dateRange || '-'}</div>
+                            </div>
+                            <div className="fav-card">
+                                <div className="fav-label">Customer</div>
+                                <div className="fav-title">{globalStats.cust || '-'}</div>
+                            </div>
+
+                            {/* Tabs Card */}
+                            {[
+                                { label: 'Matched', status: 'Matched', valueKey: 'payAmount' },
+                                { label: 'Pending in Shopify', status: 'Pending in Shopify', valueKey: 'payAmount' },
+                                { label: 'Integration Fail', status: 'Integration Failure', valueKey: 'payAmount' }, // This relies on syncStatus now
+                                { label: 'Pending SAP Reco', status: 'Pending SAP Reco', valueKey: 'sapAmount' }
+                            ].map(item => {
+                                const rows = data.filter(r => {
+                                    if (item.status === 'Integration Failure') {
+                                        // Count rows where syncStatus contains Error/Fail
+                                        const s = (r.syncStatus || "").toLowerCase();
+                                        return (r.status === 'Pending in Shopify') && (s.includes('error') || s.includes('fail'));
+                                    }
+                                    if (r.status !== item.status) return false;
+
+                                    if (item.status === 'Pending in Shopify') {
+                                        const s = (r.syncStatus || "").toLowerCase();
+                                        if (s.includes('error') || s.includes('fail')) return false;
+                                    }
+                                    if (item.status === 'Matched' && ((r.remarks || "").includes("Incoming Payments - C000007") || (r.remarks || "").includes("A/R Credit Memos"))) return false;
+                                    return true;
+                                });
+                                const total = rows.reduce((acc, r) => acc + (r[item.valueKey] || 0), 0);
+                                return (
+                                    <div className="fav-card" key={item.status} style={{ minWidth: '140px' }}>
+                                        <div className="fav-label">{item.label}</div>
+                                        <div className="fav-title" style={{ fontSize: '1.5rem' }}>{rows.length}</div>
+                                        <div className="fav-sub" style={{ fontSize: '0.9rem', color: '#64748b' }}>{fmt(total)}</div>
+                                    </div>
+                                );
+                            })}
+
+                            {/* Controls */}
+                            <div style={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                    <button className="btn" style={{ background: 'white', border: '1px solid #E5E7EB', fontSize: '0.75rem' }} onClick={fetchSapData}>
+                                        <i className="fa-solid fa-rotate"></i> Refresh SAP GL
+                                    </button>
+                                </div>
+                                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                    <label className="btn" style={{ background: 'white', border: '1px solid #E5E7EB', fontSize: '0.75rem', cursor: 'pointer' }}>
+                                        <i className="fa-solid fa-upload"></i> Upload Payments
+                                        <input type="file" accept=".csv" style={{ display: 'none' }} onChange={handlePaymentUpload} />
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Table */}
+                        <div className="table-section">
+                            <div className="table-header-row">
+                                <span className="card-title">Transactions</span>
+                                {/* Tabs */}
+                                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                    {['Matched', 'Pending in Shopify', 'Pending SAP Reco'].map(tab => (
+                                        <button
+                                            key={tab}
+                                            onClick={() => setActiveTab(tab)}
+                                            style={{
+                                                padding: '6px 12px',
+                                                borderRadius: '6px',
+                                                border: 'none',
+                                                fontSize: '0.75rem',
+                                                fontWeight: '600',
+                                                cursor: 'pointer',
+                                                backgroundColor: activeTab === tab ? 'var(--primary-violet)' : 'transparent',
+                                                color: activeTab === tab ? 'white' : 'var(--text-subtle)',
+                                                transition: 'all 0.2s'
+                                            }}
+                                        >
+                                            {tab === 'Pending in Shopify' ? 'Pending Card Reco' : tab}
+                                        </button>
+                                    ))}
+
+                                    {/* Select All / Deselect All Controls */}
+                                    {activeTab === 'Matched' && (
+                                        <>
+                                            <div style={{ width: '1px', height: '20px', background: '#E5E7EB', margin: '0 8px' }}></div>
+                                            <button className="btn" onClick={() => handleSelectAll(true)} style={{ background: 'white', border: '1px solid #E5E7EB', fontSize: '0.75rem', padding: '4px 8px' }}>
+                                                Select All
+                                            </button>
+                                            <button className="btn" onClick={() => handleSelectAll(false)} style={{ background: 'white', border: '1px solid #E5E7EB', fontSize: '0.75rem', padding: '4px 8px' }}>
+                                                Deselect All
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            {activeCols.map((col, i) => (
+                                                <th key={i} style={{ textAlign: col.align || 'left' }}>{col.header}</th>
+                                            ))}
+                                            {/* Select Column only for Matched */}
+                                            {activeTab === 'Matched' && <th style={{ textAlign: 'center', width: '40px' }}>Select</th>}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {data.filter(r => {
+                                            return r.status === activeTab;
+                                        }).sort((a, b) => {
+                                            // Sort Errors to top of Pending
+                                            if (activeTab === 'Pending in Shopify') {
+                                                const isErrA = (a.syncStatus || "").toLowerCase().includes('error');
+                                                const isErrB = (b.syncStatus || "").toLowerCase().includes('error');
+                                                if (isErrA && !isErrB) return -1;
+                                                if (!isErrA && isErrB) return 1;
+                                            }
+
+                                            const isIncomingA = (a.remarks || "").includes("Incoming Payments") || (a.remarks || "").includes("A/R Credit Memos");
+                                            const isIncomingB = (b.remarks || "").includes("Incoming Payments") || (b.remarks || "").includes("A/R Credit Memos");
+                                            if (isIncomingA && !isIncomingB) return -1;
+                                            if (!isIncomingA && isIncomingB) return 1;
+
+                                            // Secondary Sort by Date (Oldest First / Chronological)
+                                            const parseDate = (dStr) => {
+                                                if (!dStr || dStr === '-') return 0;
+                                                const datePart = dStr.split(' ')[0];
+                                                if (datePart.includes('/')) {
+                                                    const parts = datePart.split('/');
+                                                    if (parts.length === 3) return new Date(`${parts[2]}-${parts[1]}-${parts[0]}`).getTime();
+                                                }
+                                                if (datePart.includes('-')) {
+                                                    return new Date(datePart).getTime();
+                                                }
+                                                return new Date(dStr).getTime() || 0;
+                                            };
+                                            const dateA = Math.max(parseDate(a.sapDate), parseDate(a.payDate));
+                                            const dateB = Math.max(parseDate(b.sapDate), parseDate(b.payDate));
+
+                                            // If both dates exist and are different, sort chronologically
+                                            if (dateA !== dateB && dateA !== 0 && dateB !== 0) {
+                                                return dateA - dateB;
+                                            }
+
+                                            return 0;
+                                        }).map((row, rowIndex) => (
+                                            <tr key={row.id} className={row.selected ? 'selected-row' : ''}>
+                                                {activeCols.map((col, i) => (
+                                                    <td key={i} style={{ textAlign: col.align || 'left' }}>
+                                                        {col.render(row, rowIndex)}
+                                                    </td>
+                                                ))}
+                                                {activeTab === 'Matched' && (
+                                                    <td style={{ textAlign: 'center' }}>
+                                                        <input
+                                                            type="checkbox"
+                                                            className="custom-checkbox"
+                                                            checked={row.selected}
+                                                            onChange={() => toggleRow(row.id)}
+                                                        />
+                                                    </td>
+                                                )}
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                    {(activeTab === 'Pending in Shopify' || activeTab === 'Pending SAP Reco') && (
+                                        <tfoot>
+                                            <tr style={{ fontWeight: '700', background: '#F8FAFC', color: '#0F172A', fontSize: '0.95em' }}>
+                                                <td colSpan={activeCols.length - 2} style={{ textAlign: 'right', paddingRight: '16px', borderTop: '2px solid #E2E8F0', padding: '12px' }}>
+                                                    Grand Total:
+                                                </td>
+                                                <td style={{ textAlign: 'right', borderTop: '2px solid #E2E8F0', padding: '12px' }}>
+                                                    {fmt(data.filter(r => r.status === activeTab).reduce((acc, r) => acc + (activeTab === 'Pending in Shopify' ? (r.payAmount || 0) : (r.sapAmount || 0)), 0))}
+                                                </td>
+                                                <td style={{ borderTop: '2px solid #E2E8F0' }}></td>
+                                            </tr>
+                                        </tfoot>
+                                    )}
+                                </table>
+                            </div>
+                        </div>
+                    </>
+                );
+            };
+
+            return (
+                <div className="container">
+                    {renderWizard()}
+                    {/* Header */}
+                    <header className="header">
+                        <div className="appName">
+                            <span className="logo-icon"><i className="fa-solid fa-bolt"></i></span>
+                            Ausnutria <span style={{ fontWeight: 400, opacity: 0.8 }}>One</span>
+                        </div>
+                        <div className="user-profile">
+                            <div className="avatar">SR</div>
+                        </div>
+                    </header>
+
+                    <div className="main-container">
+                        {/* Sidebar */}
+                        <aside className="sidebar">
+                            <div className={`nav-item ${view === 'home' ? 'active' : ''}`} onClick={() => setView('home')} title="Home">
+                                <i className="fa-solid fa-house"></i>
+                            </div>
+                            <div className={`nav-item ${view === 'reco' ? 'active' : ''}`} onClick={() => setView('reco')} title="Reconciliation">
+                                <i className="fa-solid fa-table-columns"></i>
+                            </div>
+                            <div className={`nav-item ${view === 'shopify_errors' ? 'active' : ''}`} onClick={() => { setView('shopify_errors'); fetchShopifyErrors(); }} title="Shopify Errors">
+                                <i className="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                        </aside>
+
+                        {/* Main Content */}
+                        <main className="dashboard-content">
+                            {view === 'home' && renderHome()}
+                            {view === 'reco' && renderReco()}
+                            {view === 'shopify_errors' && renderShopifyErrors()}
+                        </main>
+                    </div>
+
+                    {/* Bottom Totals - Only for Reco View */}
+                    {view === 'reco' && (() => {
+                        const tabRows = data.filter(r => r.status === activeTab);
+                        const tabStats = tabRows.reduce((acc, r) => {
+                            acc.sap += r.sapAmount || 0;
+                            acc.pay += r.payAmount || 0;
+                            return acc;
+                        }, { sap: 0, pay: 0 });
+
+                        // For Unmatched/Open we might want just Sum of Amounts
+                        const displaySap = activeTab === 'Pending in Shopify' ? 0 : tabStats.sap;
+                        const displayPay = activeTab === 'Pending SAP Reco' ? 0 : tabStats.pay;
+                        const variance = displaySap - displayPay;
+
+                        return (
+                            <div className="totals-bar">
+                                <div style={{ display: 'flex', gap: '30px' }}>
+                                    {/* Tab Specific stats */}
+                                    {(activeTab === 'Matched' || activeTab === 'Open') && (
+                                        <div>
+                                            <span className="stat-label">SAP TOTAL ({activeTab})</span>
+                                            <div className="stat-value">{fmt(displaySap)}</div>
+                                        </div>
+                                    )}
+                                    {(activeTab === 'Matched' || activeTab === 'Unmatched') && (
+                                        <div>
+                                            <span className="stat-label">PAY TOTAL ({activeTab})</span>
+                                            <div className="stat-value text-success">{fmt(displayPay)}</div>
+                                        </div>
+                                    )}
+
+                                    {activeTab === 'Matched' && (
+                                        <div>
+                                            <span className="stat-label" style={{ color: '#74b9ff' }}>Selected Total</span>
+                                            <div className="stat-value text-blue">{fmt(selectedTotal)}</div>
+                                        </div>
+                                    )}
+
+                                    {activeTab === 'Matched' && (
+                                        <div>
+                                            <span className="stat-label" style={{ color: '#fca5a5' }}>Total Charges (+)</span>
+                                            <div className="stat-value text-danger">
+                                                {fmt(tabRows.reduce((acc, r) => acc + (r.diff > 0 && r.sapAmount >= 0 ? r.diff : 0), 0))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+
+                                {activeTab === 'Matched' && (
+                                    <button
+                                        className="btn btn-primary"
+                                        onClick={handlePostSap}
+                                        disabled={Math.abs(selectedTotal) > 0.01}
+                                        style={{
+                                            opacity: (Math.abs(selectedTotal) > 0.01) ? 0.5 : 1,
+                                            cursor: (Math.abs(selectedTotal) > 0.01) ? 'not-allowed' : 'pointer'
+                                        }}
+                                    >
+                                        <i className="fa-solid fa-paper-plane"></i> Start Reco
+                                    </button>
+                                )}
+                            </div>
+                        );
+                    })()}
+                </div >
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
